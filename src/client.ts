@@ -44,9 +44,10 @@ export class Client extends Operations {
   private readonly tokens = new Map<string, Cached>();
   private readonly inflight = new Map<string, Promise<Cached>>();
 
-  constructor(options: ClientOptions) {
+  constructor(options: ClientOptions, explicitTokenOnly = false) {
     super();
-    if (!options.appId || !options.appSecret) throw new TypeError('appId and appSecret are required');
+    if (!explicitTokenOnly && (!options.appId || !options.appSecret))
+      throw new TypeError('appId and appSecret are required');
     this.appId = options.appId;
     this.appSecret = options.appSecret;
     this.baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '').replace(/\/open-apis\/v1$/, '');
@@ -56,6 +57,7 @@ export class Client extends Operations {
     this.refreshBefore = options.refreshBeforeSeconds ?? 300;
     this.userAgent = `ichinese-open-sdk-node/${VERSION}${options.userAgent ? ` ${options.userAgent}` : ''}`;
   }
+
 
   // ── tokens ────────────────────────────────────────────────────────────────
 
@@ -336,13 +338,13 @@ export class Client extends Operations {
     );
   }
 
-  protected async call<T>(spec: CallSpec, options: RequestOptions = {}): Promise<T> {
+  protected async call<T>(spec: CallSpec, options: RequestOptions = {}, retryPost = false): Promise<T> {
     const path = spec.path.replace(/\{(\w+)\}/g, (_, name: string) => {
       const v = spec.pathParams[name];
       if (v === undefined || v === null || v === '') throw new TypeError(`${spec.id}: ${name} is required`);
       return encodeURIComponent(String(v));
     });
-    return this.send<T>(spec.method, path, { query: spec.query, body: spec.body, auth: { spec, options } });
+    return this.send<T>(spec.method, path, { query: spec.query, body: spec.body, auth: { spec, options }, retryPost });
   }
 
   protected async *iterate<T>(spec: CallSpec, options: RequestOptions = {}): AsyncIterable<T> {
