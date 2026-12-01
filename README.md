@@ -1,6 +1,6 @@
 # iChinese Open Platform SDK for Node.js
 
-> **Prerelease 1.0.0-rc.10.** 这是预发布版，开放平台还没有正式开放，SDK 的默认地址可能连不上。This is a prerelease: the open platform is not open to the public yet, so the SDK's default address may not answer.
+> **Prerelease 1.0.0-rc.11.** 这是预发布版，开放平台还没有正式开放，SDK 的默认地址可能连不上。This is a prerelease: the open platform is not open to the public yet, so the SDK's default address may not answer.
 
 爱中文开放平台的 Node.js 服务端 SDK：开放接口（`/open-apis/v1`）的每个接口都是一个方法，并处理令牌、重试、分页和事件推送。
 
@@ -17,6 +17,22 @@ npm install @ichinese/open-sdk
 ```
 
 Requires Node.js 20 or newer. ESM and CommonJS are both supported, with type declarations.
+
+## 小语 API / Xiaoyu API
+
+**API Key 请联系语合中心官方获取。 Contact CLEC through its official channels for an API Key.**
+Set `XIAOYU_API_KEY` on your backend. This example uses the official OpenAI and Anthropic SDKs.
+
+```sh
+npm install @ichinese/open-sdk openai @anthropic-ai/sdk
+node node_modules/@ichinese/open-sdk/examples/xiaoyu-text.mjs responses '请解释把字句。' --stream
+node node_modules/@ichinese/open-sdk/examples/xiaoyu-text.mjs chat '请给一个例句。'
+node node_modules/@ichinese/open-sdk/examples/xiaoyu-text.mjs anthropic '请给一个例句。' --stream
+```
+
+From a source checkout, run [`examples/xiaoyu-text.mjs`](examples/xiaoyu-text.mjs) directly.
+The [Xiaoyu API integration guide](https://open.ichinese.cn/zh-CN/guides/xiaoyu) includes the
+real-time voice protocol and links to a complete WebSocket call example.
 
 ## Quick start
 

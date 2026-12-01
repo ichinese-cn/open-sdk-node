@@ -1,6 +1,6 @@
 {
   "name": "@ichinese/open-sdk",
-  "version": "1.0.0-rc.10",
+  "version": "1.0.0-rc.11",
   "description": "Server SDK for the iChinese open platform (open API, tokens, events, web login): Node.js 20+",
   "license": "MIT",
   "type": "module",
@@ -13,6 +13,7 @@
   },
   "files": [
     "dist",
+    "examples/xiaoyu-text.mjs",
     "README.md",
     "LICENSE"
   ],
