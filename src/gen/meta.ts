@@ -1,6 +1,6 @@
 // Generated from docs/api/open-api.yaml by sdks/tools (pnpm sdk:gen) — do not edit.
 /** The SDK's version (it follows the open API's). */
-export const VERSION = '1.0.0-rc.11';
+export const VERSION = '1.0.0-rc.12';
 /** The open API's address from the release configuration (sdks/release.json); `baseUrl` overrides it. */
 export const DEFAULT_BASE_URL = 'https://open.ichinese.cn';
 export const API_PREFIX = '/open-apis/v1';
@@ -46,6 +46,8 @@ export const SCOPES = [
   'me:learning:readonly',
   'me:words:readonly',
   'me:words',
+  'me:organizations:readonly',
+  'me:teacher:certification:readonly',
   'insights:readonly'
 ] as const;
 export type Scope = (typeof SCOPES)[number];
@@ -206,6 +208,8 @@ export const OPERATION_TOKENS: Record<string, readonly ('app' | 'tenant' | 'user
   listGrayAvatarFrames: ['app'],
   assignGrayAvatarFrame: ['app'],
   getGrayCommunityPostCounts: ['app'],
+  listGrayMyOrganizations: ['user'],
+  getGrayMyTeacherCertification: ['user'],
 };
 
 export const SCOPE_OPENID = 'openid';
@@ -247,4 +251,6 @@ export const SCOPE_ME_SCHEDULE_READONLY = 'me:schedule:readonly';
 export const SCOPE_ME_LEARNING_READONLY = 'me:learning:readonly';
 export const SCOPE_ME_WORDS_READONLY = 'me:words:readonly';
 export const SCOPE_ME_WORDS = 'me:words';
+export const SCOPE_ME_ORGANIZATIONS_READONLY = 'me:organizations:readonly';
+export const SCOPE_ME_TEACHER_CERTIFICATION_READONLY = 'me:teacher:certification:readonly';
 export const SCOPE_INSIGHTS_READONLY = 'insights:readonly';

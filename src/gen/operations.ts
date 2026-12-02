@@ -563,4 +563,19 @@ export abstract class Operations {
   getGrayCommunityPostCounts(query?: QueryOf<'getGrayCommunityPostCounts'>, options?: RequestOptions): Promise<ResultOf<'getGrayCommunityPostCounts'>> {
     return this.call({ id: 'getGrayCommunityPostCounts', method: 'GET', path: '/gray/community/post-counts', pathParams: {}, query: query as Record<string, unknown> | undefined, tokenTypes: ['app'] }, options);
   }
+
+  /** List the authorized user's institutions (`GET /gray/me/organizations`; user token; scopes: me:organizations:readonly) */
+  listGrayMyOrganizations(query?: QueryOf<'listGrayMyOrganizations'>, options?: RequestOptions): Promise<ResultOf<'listGrayMyOrganizations'>> {
+    return this.call({ id: 'listGrayMyOrganizations', method: 'GET', path: '/gray/me/organizations', pathParams: {}, query: query as Record<string, unknown> | undefined, tokenTypes: ['user'] }, options);
+  }
+
+  /** Every item of `listGrayMyOrganizations`, page after page. */
+  listGrayMyOrganizationsAll(query?: Omit<QueryOf<'listGrayMyOrganizations'>, 'page_token'>, options?: RequestOptions): AsyncIterable<ItemOf<'listGrayMyOrganizations'>> {
+    return this.iterate({ id: 'listGrayMyOrganizations', method: 'GET', path: '/gray/me/organizations', pathParams: {}, query: query as Record<string, unknown> | undefined, tokenTypes: ['user'] }, options);
+  }
+
+  /** Get the authorized user's teacher certification and expiry date (`GET /gray/me/teacher-certification`; user token; scopes: me:teacher:certification:readonly) */
+  getGrayMyTeacherCertification(options?: RequestOptions): Promise<ResultOf<'getGrayMyTeacherCertification'>> {
+    return this.call({ id: 'getGrayMyTeacherCertification', method: 'GET', path: '/gray/me/teacher-certification', pathParams: {}, tokenTypes: ['user'] }, options);
+  }
 }

@@ -1404,6 +1404,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/gray/me/organizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 列出当前授权用户所属的机构
+         * @description 在「语合运营 → 应用与接口 → 灰度 API」给开发机构开通 `me:organizations:readonly`。
+         *     应用声明同名权限并取得本人同意后，使用用户访问令牌调用。
+         *     仅返回该用户当前所属机构的 ID 和名称，包含用户归属区内及已同步至归属区的跨区成员关系。
+         *     不接受目标用户参数，不返回角色、成员名单或机构业务数据。没有所属机构时 `items` 为空。
+         *     若 `has_more` 为 true，将响应中的 `page_token` 用于下一次请求。
+         *     开发机构未获得或已被撤销灰度权限时，返回 403 `gray_api_denied`。
+         *
+         *     ```ts
+         *     for await (const org of client.listGrayMyOrganizationsAll({}, { userAccessToken })) {
+         *       console.log(org.id, org.name);
+         *     }
+         *     ```
+         */
+        get: operations["listGrayMyOrganizations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gray/me/teacher-certification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 读取当前授权用户的教师认证状态及证书有效期
+         * @description 在「语合运营 → 应用与接口 → 灰度 API」给开发机构开通 `me:teacher:certification:readonly`。
+         *     应用声明同名权限并取得本人同意后，使用用户访问令牌调用。
+         *     仅查询本人通过国际中文教师证书核验的记录。核验通过且认证仍有效时 `verified` 为 true。
+         *     到期日当天按北京时间仍有效，次日 `verified` 变为 false。已过期的证书仍返回原有效期，尚无核验记录时 `expires_at` 为 null。
+         *     本接口读取平台最近一次证书核验结果，不触发证书查询，不返回证书号码或证件信息。
+         *     开发机构未获得或已被撤销灰度权限时，返回 403 `gray_api_denied`。
+         *
+         *     ```ts
+         *     const { verified, expires_at } = await client.getGrayMyTeacherCertification({ userAccessToken });
+         *     ```
+         */
+        get: operations["getGrayMyTeacherCertification"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export interface webhooks {
     event: {
@@ -1460,6 +1520,16 @@ export interface webhooks {
 }
 export interface components {
     schemas: {
+        GrayUserOrganization: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        GrayTeacherCertification: {
+            verified: boolean;
+            /** Format: date */
+            expires_at: string | null;
+        };
         GrayFrame: {
             /**
              * Format: uuid
@@ -1558,7 +1628,7 @@ export interface components {
         /** @description 权限码（目录见 `ScopeCode`；平台的 `GET /api/v1/open/scopes` 返回带说明的目录） */
         Scope: string;
         /** @enum {string} */
-        ScopeCode: "openid" | "profile" | "phone" | "email" | "org:member:readonly" | "org:member" | "class:readonly" | "class:member" | "schedule:readonly" | "schedule" | "attendance:readonly" | "coursework" | "grade:readonly" | "course" | "learning:progress:readonly" | "im:message:send_as_bot" | "im:chat:readonly" | "notify:send" | "live:recording:readonly" | "event" | "event:registration:readonly" | "job" | "job:candidate:readonly" | "trial" | "trade:order:readonly" | "trade:booking:readonly" | "venue:readonly" | "venue" | "opening:readonly" | "review" | "profile:interest:readonly" | "profile:interest" | "profile:learning:readonly" | "report:create" | "community:post" | "me:schedule:readonly" | "me:learning:readonly" | "me:words:readonly" | "me:words" | "insights:readonly";
+        ScopeCode: "openid" | "profile" | "phone" | "email" | "org:member:readonly" | "org:member" | "class:readonly" | "class:member" | "schedule:readonly" | "schedule" | "attendance:readonly" | "coursework" | "grade:readonly" | "course" | "learning:progress:readonly" | "im:message:send_as_bot" | "im:chat:readonly" | "notify:send" | "live:recording:readonly" | "event" | "event:registration:readonly" | "job" | "job:candidate:readonly" | "trial" | "trade:order:readonly" | "trade:booking:readonly" | "venue:readonly" | "venue" | "opening:readonly" | "review" | "profile:interest:readonly" | "profile:interest" | "profile:learning:readonly" | "report:create" | "community:post" | "me:schedule:readonly" | "me:learning:readonly" | "me:words:readonly" | "me:words" | "me:organizations:readonly" | "me:teacher:certification:readonly" | "insights:readonly";
         /** @enum {string} */
         OrgRole: "owner" | "admin" | "academic" | "editor" | "content_reviewer" | "teacher" | "community" | "recruiter" | "member";
         AppCredentials: {
@@ -5129,6 +5199,60 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    listGrayMyOrganizations: {
+        parameters: {
+            query?: {
+                page_size?: number;
+                page_token?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 本人的机构列表 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["GrayUserOrganization"][];
+                        has_more: boolean;
+                        page_token: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    getGrayMyTeacherCertification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 本人的教师认证及证书有效期 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrayTeacherCertification"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             429: components["responses"]["RateLimited"];
         };
     };
