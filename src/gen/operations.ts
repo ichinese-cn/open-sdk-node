@@ -524,6 +524,31 @@ export abstract class Operations {
     return this.call({ id: 'addMyWord', method: 'POST', path: '/me/words', pathParams: {}, body, tokenTypes: ['user'] }, options);
   }
 
+  /** Import questions into the installing institution’s bank (`POST /exam-banks/{bank_id}/imports`; tenant token; scopes: exam.bank:write) */
+  createExamBankImport(bankId: string, body: BodyOf<'createExamBankImport'>, options?: RequestOptions): Promise<ResultOf<'createExamBankImport'>> {
+    return this.call({ id: 'createExamBankImport', method: 'POST', path: '/exam-banks/{bank_id}/imports', pathParams: { bank_id: bankId }, body, tokenTypes: ['tenant'] }, options);
+  }
+
+  /** Read a batch and its row statuses for this app (`GET /exam-banks/{bank_id}/imports/{batch_id}`; tenant token; scopes: exam.bank:readonly) */
+  getExamBankImport(bankId: string, batchId: string, query?: QueryOf<'getExamBankImport'>, options?: RequestOptions): Promise<ResultOf<'getExamBankImport'>> {
+    return this.call({ id: 'getExamBankImport', method: 'GET', path: '/exam-banks/{bank_id}/imports/{batch_id}', pathParams: { bank_id: bankId, batch_id: batchId }, query: query as Record<string, unknown> | undefined, tokenTypes: ['tenant'] }, options);
+  }
+
+  /** Every item of `getExamBankImport`, page after page. */
+  getExamBankImportAll(bankId: string, batchId: string, query?: Omit<QueryOf<'getExamBankImport'>, 'page_token'>, options?: RequestOptions): AsyncIterable<ItemOf<'getExamBankImport'>> {
+    return this.iterate({ id: 'getExamBankImport', method: 'GET', path: '/exam-banks/{bank_id}/imports/{batch_id}', pathParams: { bank_id: bankId, batch_id: batchId }, query: query as Record<string, unknown> | undefined, tokenTypes: ['tenant'] }, options);
+  }
+
+  /** Read a review for a question version imported by this app (`GET /exam-banks/{bank_id}/questions/{question_id}/versions/{version}/review`; tenant token; scopes: exam.bank:readonly) */
+  getExamBankQuestionReview(bankId: string, questionId: string, version: string, options?: RequestOptions): Promise<ResultOf<'getExamBankQuestionReview'>> {
+    return this.call({ id: 'getExamBankQuestionReview', method: 'GET', path: '/exam-banks/{bank_id}/questions/{question_id}/versions/{version}/review', pathParams: { bank_id: bankId, question_id: questionId, version: version }, tokenTypes: ['tenant'] }, options);
+  }
+
+  /** Retry failed rows by external ID and version (`POST /exam-banks/{bank_id}/imports/{batch_id}/retry`; tenant token; scopes: exam.bank:write) */
+  retryExamBankImport(bankId: string, batchId: string, body: BodyOf<'retryExamBankImport'>, options?: RequestOptions): Promise<ResultOf<'retryExamBankImport'>> {
+    return this.call({ id: 'retryExamBankImport', method: 'POST', path: '/exam-banks/{bank_id}/imports/{batch_id}/retry', pathParams: { bank_id: bankId, batch_id: batchId }, body, tokenTypes: ['tenant'] }, options);
+  }
+
   /** A class's exams (tenant tokens only, own institution) (`GET /classes/{class_id}/exams`; tenant token; scopes: grade:readonly) */
   listClassExams(classId: string, query?: QueryOf<'listClassExams'>, options?: RequestOptions): Promise<ResultOf<'listClassExams'>> {
     return this.call({ id: 'listClassExams', method: 'GET', path: '/classes/{class_id}/exams', pathParams: { class_id: classId }, query: query as Record<string, unknown> | undefined, tokenTypes: ['tenant'] }, options);

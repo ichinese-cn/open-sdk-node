@@ -1288,6 +1288,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/exam-banks/{bank_id}/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 批量写入安装机构的题库 */
+        post: operations["createExamBankImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exam-banks/{bank_id}/imports/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询本应用的批次和逐行处理状态 */
+        get: operations["getExamBankImport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exam-banks/{bank_id}/questions/{question_id}/versions/{version}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按题目版本读取本应用写入的审题报告 */
+        get: operations["getExamBankQuestionReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exam-banks/{bank_id}/imports/{batch_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 按外部题号和版本重试失败行 */
+        post: operations["retryExamBankImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/classes/{class_id}/exams": {
         parameters: {
             query?: never;
@@ -1295,7 +1363,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** 班级的考试（只限机构令牌、本机构） */
+        /**
+         * 班级的考试（只限机构令牌、本机构）
+         * @description 统一考试按当前班级有效下发范围判断，至少一份成绩已开放总分时 released 为真。
+         */
         get: operations["listClassExams"];
         put?: never;
         post?: never;
@@ -1312,7 +1383,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** 一场考试每个学员的结果（公布以后才有分数；只限机构令牌、本机构） */
+        /**
+         * 一场考试每个学员的结果（公布以后才有分数；只限机构令牌、本机构）
+         * @description 统一考试只列当前下发范围内仍获授权的学员。按已开放总分的成绩取最高或最近一次，逐次模式取最近一次。
+         *     纠正后使用有效成绩，未开放时不返回分数、评语或评分时间。跨区查询失败不返回虚假的未交卷状态。
+         */
         get: operations["listClassExamResults"];
         put?: never;
         post?: never;
@@ -1597,7 +1672,7 @@ export interface components {
          * @description 错误的细分原因（`error.details.reason`）
          * @enum {string}
          */
-        OpenErrorReason: "invalid_credentials" | "invalid_token" | "token_expired" | "token_type" | "app_disabled" | "not_installed" | "not_available" | "scope_denied" | "gray_api_denied" | "frame_assignment_overlap" | "idempotency_conflict" | "scope_pending" | "scope_not_declared" | "gold_only" | "rate_limited" | "daily_quota_exceeded" | "code_expired" | "code_used" | "code_invalid" | "redirect_uri_mismatch" | "origin_not_trusted" | "ip_not_allowed" | "org_not_installed" | "minor_not_allowed" | "birth_year_required" | "feature_disabled" | "app_post_stopped" | "consent_required" | "video_not_ready" | "video_failed" | "post_rate_limited" | "app_user_daily_limit" | "post_in_progress" | "no_org_account" | "teacher_busy" | "online_only" | "venue_unavailable" | "venue_not_found" | "slot_overlap" | "slot_taken" | "not_draft" | "not_editable" | "org_not_verified" | "opening_ended" | "opening_incomplete";
+        OpenErrorReason: "duplicate_external_id" | "request_conflict" | "stale_revision" | "exam_review_not_failed" | "invalid_credentials" | "invalid_token" | "token_expired" | "token_type" | "app_disabled" | "not_installed" | "not_available" | "scope_denied" | "gray_api_denied" | "frame_assignment_overlap" | "idempotency_conflict" | "scope_pending" | "scope_not_declared" | "gold_only" | "rate_limited" | "daily_quota_exceeded" | "code_expired" | "code_used" | "code_invalid" | "redirect_uri_mismatch" | "origin_not_trusted" | "ip_not_allowed" | "org_not_installed" | "minor_not_allowed" | "birth_year_required" | "feature_disabled" | "app_post_stopped" | "consent_required" | "video_not_ready" | "video_failed" | "post_rate_limited" | "app_user_daily_limit" | "post_in_progress" | "no_org_account" | "teacher_busy" | "online_only" | "venue_unavailable" | "venue_not_found" | "slot_overlap" | "slot_taken" | "not_draft" | "not_editable" | "org_not_verified" | "opening_ended" | "opening_incomplete";
         ErrorResponse: {
             error: {
                 /** @enum {string} */
@@ -1628,7 +1703,7 @@ export interface components {
         /** @description 权限码（目录见 `ScopeCode`；平台的 `GET /api/v1/open/scopes` 返回带说明的目录） */
         Scope: string;
         /** @enum {string} */
-        ScopeCode: "openid" | "profile" | "phone" | "email" | "org:member:readonly" | "org:member" | "class:readonly" | "class:member" | "schedule:readonly" | "schedule" | "attendance:readonly" | "coursework" | "grade:readonly" | "course" | "learning:progress:readonly" | "im:message:send_as_bot" | "im:chat:readonly" | "notify:send" | "live:recording:readonly" | "event" | "event:registration:readonly" | "job" | "job:candidate:readonly" | "trial" | "trade:order:readonly" | "trade:booking:readonly" | "venue:readonly" | "venue" | "opening:readonly" | "review" | "profile:interest:readonly" | "profile:interest" | "profile:learning:readonly" | "report:create" | "community:post" | "me:schedule:readonly" | "me:learning:readonly" | "me:words:readonly" | "me:words" | "me:organizations:readonly" | "me:teacher:certification:readonly" | "insights:readonly";
+        ScopeCode: "openid" | "profile" | "phone" | "email" | "org:member:readonly" | "org:member" | "class:readonly" | "class:member" | "schedule:readonly" | "schedule" | "attendance:readonly" | "coursework" | "exam.bank:write" | "exam.bank:readonly" | "grade:readonly" | "course" | "learning:progress:readonly" | "im:message:send_as_bot" | "im:chat:readonly" | "notify:send" | "live:recording:readonly" | "event" | "event:registration:readonly" | "job" | "job:candidate:readonly" | "trial" | "trade:order:readonly" | "trade:booking:readonly" | "venue:readonly" | "venue" | "opening:readonly" | "review" | "profile:interest:readonly" | "profile:interest" | "profile:learning:readonly" | "report:create" | "community:post" | "me:schedule:readonly" | "me:learning:readonly" | "me:words:readonly" | "me:words" | "me:organizations:readonly" | "me:teacher:certification:readonly" | "insights:readonly";
         /** @enum {string} */
         OrgRole: "owner" | "admin" | "academic" | "editor" | "content_reviewer" | "teacher" | "community" | "recruiter" | "member";
         AppCredentials: {
@@ -1781,6 +1856,85 @@ export interface components {
             max_score?: number | null;
             /** Format: date-time */
             created_at: string;
+        };
+        OpenExamImportInput: {
+            client_batch_id: string;
+            rows: components["schemas"]["OpenExamImportRowInput"][];
+        };
+        OpenExamImportRowInput: {
+            external_id: string;
+            expected_version?: number;
+            question: {
+                [key: string]: unknown;
+            };
+            target_language?: string;
+            objective?: string;
+            accepted?: string[];
+            samples?: {
+                task_key?: string;
+                answer: string;
+                expected: number;
+            }[];
+        };
+        OpenExamRetryInput: {
+            rows: {
+                external_id: string;
+                version: number;
+            }[];
+        };
+        /** @enum {string} */
+        OpenExamImportState: "write_failed" | "queued" | "running" | "passed" | "flagged" | "failed" | "confirmed";
+        OpenExamImport: {
+            /** Format: uuid */
+            batch_id: string;
+            client_batch_id: string;
+            total: number;
+            accepted: number;
+            write_failed: number;
+            pending: number;
+            analysis_failed: number;
+            flagged: number;
+            /** @enum {string} */
+            state: "processing" | "complete" | "attention";
+        };
+        OpenExamImportPage: components["schemas"]["PageMeta"] & components["schemas"]["OpenExamImport"] & {
+            items: {
+                row: number;
+                external_id: string;
+                /** Format: uuid */
+                question_id?: string;
+                version: number;
+                state: components["schemas"]["OpenExamImportState"];
+                error?: string;
+            }[];
+        };
+        OpenExamQuestionReview: {
+            /** Format: uuid */
+            question_id: string;
+            version: number;
+            current: boolean;
+            revision: number;
+            state: components["schemas"]["OpenExamImportState"];
+            failure?: string;
+            issues: {
+                path: string;
+                code: string;
+            }[];
+            tasks: {
+                task_key: string;
+                rubric_version: number;
+                focus: string;
+                criteria: {
+                    [key: string]: unknown;
+                }[];
+                evidence: {
+                    [key: string]: unknown;
+                }[];
+                samples: {
+                    [key: string]: unknown;
+                }[];
+                confirmed: boolean;
+            }[];
         };
         OpenSubmission: {
             open_id: components["schemas"]["OpenId"];
@@ -2387,7 +2541,7 @@ export interface components {
          * @description 可订阅的事件（取自通知目录里以机构为中心的事件）。`x-token` 说明按机构还是按用户订阅，`x-scope` 是要的权限。
          * @enum {string}
          */
-        EventType: "app.installed" | "app.uninstalled" | "app.scopes_changed" | "coursework.submitted" | "grade.published" | "schedule.session_changed" | "event.registered" | "job.candidate_applied" | "trade.order_paid" | "review.created" | "trial.booked" | "im.message_received" | "class.member_changed" | "course.completed" | "exam.results_released" | "event.checked_in" | "live.recording_ready" | "trade.order_refunded" | "trial.confirmed" | "trial.cancelled" | "community.post_reviewed" | "community.video_ready" | "booking.changed";
+        EventType: "app.installed" | "app.uninstalled" | "app.scopes_changed" | "coursework.submitted" | "grade.published" | "schedule.session_changed" | "event.registered" | "job.candidate_applied" | "trade.order_paid" | "review.created" | "trial.booked" | "im.message_received" | "class.member_changed" | "course.completed" | "exam.bank_review_completed" | "exam.results_released" | "event.checked_in" | "live.recording_ready" | "trade.order_refunded" | "trial.confirmed" | "trial.cancelled" | "community.post_reviewed" | "community.video_ready" | "booking.changed";
         CommunityImageUpload: {
             /** @description 发帖时写进 `images[].key` */
             key: string;
@@ -5047,6 +5201,130 @@ export interface operations {
             400: components["responses"]["ValidationFailed"];
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["ScopeDenied"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    createExamBankImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bank_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenExamImportInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenExamImport"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["ScopeDenied"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getExamBankImport: {
+        parameters: {
+            query?: {
+                page_size?: components["parameters"]["PageSize"];
+                page_token?: components["parameters"]["PageToken"];
+                state?: components["schemas"]["OpenExamImportState"];
+            };
+            header?: never;
+            path: {
+                bank_id: string;
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenExamImportPage"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["ScopeDenied"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getExamBankQuestionReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bank_id: string;
+                question_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenExamQuestionReview"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["ScopeDenied"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    retryExamBankImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bank_id: string;
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenExamRetryInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenExamImport"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["ScopeDenied"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
         };
     };

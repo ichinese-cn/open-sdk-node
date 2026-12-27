@@ -1,6 +1,6 @@
 // Generated from docs/api/open-api.yaml by sdks/tools (pnpm sdk:gen) — do not edit.
 /** The SDK's version (it follows the open API's). */
-export const VERSION = '1.0.0-rc.12';
+export const VERSION = '1.0.0-rc.13';
 /** The open API's address from the release configuration (sdks/release.json); `baseUrl` overrides it. */
 export const DEFAULT_BASE_URL = 'https://open.ichinese.cn';
 export const API_PREFIX = '/open-apis/v1';
@@ -19,6 +19,8 @@ export const SCOPES = [
   'schedule',
   'attendance:readonly',
   'coursework',
+  'exam.bank:write',
+  'exam.bank:readonly',
   'grade:readonly',
   'course',
   'learning:progress:readonly',
@@ -68,6 +70,7 @@ export const EVENT_TYPES = [
   'im.message_received',
   'class.member_changed',
   'course.completed',
+  'exam.bank_review_completed',
   'exam.results_released',
   'event.checked_in',
   'live.recording_ready',
@@ -82,6 +85,10 @@ export type EventType = (typeof EVENT_TYPES)[number];
 
 /** `error.details.reason` values. */
 export const ERROR_REASONS = [
+  'duplicate_external_id',
+  'request_conflict',
+  'stale_revision',
+  'exam_review_not_failed',
   'invalid_credentials',
   'invalid_token',
   'token_expired',
@@ -203,6 +210,10 @@ export const OPERATION_TOKENS: Record<string, readonly ('app' | 'tenant' | 'user
   listMyCourses: ['user'],
   listMyWords: ['user'],
   addMyWord: ['user'],
+  createExamBankImport: ['tenant'],
+  getExamBankImport: ['tenant'],
+  getExamBankQuestionReview: ['tenant'],
+  retryExamBankImport: ['tenant'],
   listClassExams: ['tenant'],
   listClassExamResults: ['tenant'],
   listGrayAvatarFrames: ['app'],
@@ -224,6 +235,8 @@ export const SCOPE_SCHEDULE_READONLY = 'schedule:readonly';
 export const SCOPE_SCHEDULE = 'schedule';
 export const SCOPE_ATTENDANCE_READONLY = 'attendance:readonly';
 export const SCOPE_COURSEWORK = 'coursework';
+export const SCOPE_EXAM_BANK_WRITE = 'exam.bank:write';
+export const SCOPE_EXAM_BANK_READONLY = 'exam.bank:readonly';
 export const SCOPE_GRADE_READONLY = 'grade:readonly';
 export const SCOPE_COURSE = 'course';
 export const SCOPE_LEARNING_PROGRESS_READONLY = 'learning:progress:readonly';
